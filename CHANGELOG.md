@@ -12,8 +12,7 @@ against every entry that does. A patch release does not.
 ## [0.1.1]
 
 First release on npm, installed with `npm install -g quadraplex`. It runs on Node 24 or newer
-and needs no bun. It replaces 0.1.0, which went out from a local build without provenance
-and is deprecated on npm.
+and needs no bun. It replaces 0.1.0, which went out from a local build without provenance.
 
 ### Added
 
