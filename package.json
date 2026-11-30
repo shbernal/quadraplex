@@ -1,6 +1,6 @@
 {
   "name": "quadraplex",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Portfolio monitor for the packages and repos you publish, with history and deltas.",
   "keywords": [
     "cli",

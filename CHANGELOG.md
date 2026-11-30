@@ -9,10 +9,10 @@ against every entry that does. A patch release does not.
 
 ## [Unreleased]
 
-## [0.1.0]
+## [0.1.1]
 
 First release on npm, installed with `npm install -g quadraplex`. It runs on Node 24 or newer
-and needs no bun.
+and needs no bun. Version 0.1.0 was never published.
 
 ### Added
 
@@ -29,5 +29,5 @@ and needs no bun.
 - **An agent skill**, installed with `npx skills add shbernal/quadraplex`.
 - Bash completion through `qplex completions bash`.
 
-[Unreleased]: https://github.com/shbernal/quadraplex/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/shbernal/quadraplex/releases/tag/v0.1.0
+[Unreleased]: https://github.com/shbernal/quadraplex/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/shbernal/quadraplex/releases/tag/v0.1.1
