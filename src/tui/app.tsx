@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process'
 import { useApp, useInput, useWindowSize, type Key } from 'ink'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { Ecosystem, Target } from '../core/types.ts'
 import { buildBoard, DEFAULT_VIEW, SORTS, viewBoard, type PaneId, type View } from './board.ts'
 import { inspect, itemScrollMax, type Inspect } from './detail.ts'
@@ -30,7 +30,7 @@ export function App({
   const { exit } = useApp()
   const { columns: cols, rows } = useWindowSize()
   const [stamp, setStamp] = useState(0)
-  // oxlint-disable-next-line react-hooks/exhaustive-deps -- stamp is the reload trigger
+  // oxlint-disable-next-line react-hooks/exhaustive-deps, react/memo-dependencies -- stamp is the reload trigger
   const built = useMemo(() => buildBoard(), [stamp])
   const [view, setView] = useState<View>(DEFAULT_VIEW)
   /** The query from before the prompt opened, which escape restores. */
@@ -61,6 +61,8 @@ export function App({
   const ui: Ui = {
     pane,
     cursors: clamped,
+    // The frame keeps each pane's viewport sticky by writing here during render.
+    // oxlint-disable-next-line react/refs
     scrolls: scrolls.current,
     overlay: layer,
     busy,
@@ -73,17 +75,14 @@ export function App({
   const current = selectedRow(board, ui)
 
   /** Hopping panes keeps the project: the cursor lands on its row there, if it has one. */
-  const focus = useCallback(
-    (next: number) => {
-      const count = board.panes.length
-      if (!count) return
-      const target = board.panes[(next + count) % count]!
-      const at = current ? target.rows.findIndex((r) => r.key === current.key) : -1
-      if (at >= 0) setCursors((c) => ({ ...c, [target.id]: at }))
-      setFocused(target.id)
-    },
-    [board, current],
-  )
+  const focus = (next: number) => {
+    const count = board.panes.length
+    if (!count) return
+    const target = board.panes[(next + count) % count]!
+    const at = current ? target.rows.findIndex((r) => r.key === current.key) : -1
+    if (at >= 0) setCursors((c) => ({ ...c, [target.id]: at }))
+    setFocused(target.id)
+  }
 
   const move = (by: number | 'top' | 'end') => {
     if (!paneId) return
