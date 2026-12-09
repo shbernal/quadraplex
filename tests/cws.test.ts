@@ -8,7 +8,10 @@ import { cwsSource } from '../src/sources/cws.ts'
 import { Gone } from '../src/sources/types.ts'
 
 const ID = 'hjagmapcdgdffjbbedipfoocmkmhbjeh'
-const LISTING = readFileSync(new URL('./fixtures/cws-listing.html', import.meta.url), 'utf8')
+const fixture = (name: string) =>
+  readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8')
+const LISTING = fixture('cws-listing.html')
+const COMPACT = fixture('cws-listing-compact.html')
 
 let dir: string
 let requested: string[]
@@ -78,6 +81,14 @@ test('the rating belongs to this listing and not to the extensions it advertises
   const { snapshot } = await fetchOne()
   expect(snapshot.metrics.rating).toBe(4.8)
   expect(snapshot.metrics.ratings).toBe(12)
+})
+
+test('both layouts the store serves yield the same metrics', async () => {
+  const wide = (await fetchOne()).snapshot.metrics
+  page = COMPACT
+  expect((await fetchOne()).snapshot.metrics).toEqual(wide)
+  page = COMPACT.replace('>1K<', '>43<')
+  expect((await fetchOne()).snapshot.metrics.users).toBe('43')
 })
 
 test('a missing field costs that metric and never the target', async () => {

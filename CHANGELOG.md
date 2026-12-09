@@ -9,6 +9,13 @@ against every entry that does. A patch release does not.
 
 ## [Unreleased]
 
+## [0.1.2]
+
+### Fixed
+
+- **Chrome Web Store users and rating are read from both listing layouts.** The store
+  serves two page layouts at random, and one of them left users and rating empty.
+
 ## [0.1.1]
 
 First release on npm, installed with `npm install -g quadraplex`. It runs on Node 24 or newer
@@ -29,5 +36,6 @@ and needs no bun. It replaces 0.1.0, which went out from a local build without p
 - **An agent skill**, installed with `npx skills add shbernal/quadraplex`.
 - Bash completion through `qplex completions bash`.
 
-[Unreleased]: https://github.com/shbernal/quadraplex/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/shbernal/quadraplex/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/shbernal/quadraplex/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/shbernal/quadraplex/releases/tag/v0.1.1

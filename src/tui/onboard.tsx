@@ -110,7 +110,7 @@ function Onboarding({
     const flags: Record<string, string> = {}
     for (const r of accounts) if (r.origin === 'config') flags[r.ecosystem] = r.value
     run(flags, ROW_ORDER, false)
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- once, on open
+    // oxlint-disable-next-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies -- once, on open
   }, [])
 
   const commit = (row: AccountRow, text: string) => {

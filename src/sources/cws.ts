@@ -44,6 +44,22 @@ function count(value: string | null): number | null {
   return Number.isFinite(parsed) ? parsed : null
 }
 
+const SCALE: Record<string, number> = { K: 1e3, M: 1e6 }
+
+/**
+ * The store serves two layouts at random. One prints "1,000 users" and the other "1K" and
+ * "users" in sibling spans, so the compact form is spelled out to keep the bucket text the
+ * same whichever layout answered.
+ */
+function users(html: string): string | null {
+  const match = />([\d,.]+)([KM]?)(\+?)(?:<\/span><span[^>]*>| )users</.exec(html)
+  if (!match) return null
+  const [, digits = '', unit = '', plus = ''] = match
+  if (!unit) return digits + plus
+  const value = Number(digits.replace(/,/g, '')) * (SCALE[unit] ?? 1)
+  return Number.isFinite(value) ? value.toLocaleString('en-US') + plus : null
+}
+
 /** "August 5, 2026" is all the store publishes, and UTC keeps it from sliding a day. */
 function isoDate(value: string | null): string | null {
   if (!value) return null
@@ -54,12 +70,13 @@ function isoDate(value: string | null): string | null {
 /**
  * The star average is the number the star glyph follows, and the page repeats that shape
  * for every related extension it advertises. The listing's own reviews link carries its
- * id, so the last match before that link is the only one that belongs to this item.
+ * id, so the last match before that link is the only one that belongs to this item. One
+ * layout puts a tooltip between the two, so the distance between them is not fixed.
  */
 function score(html: string, id: string): { rating: number | null; ratings: number | null } {
   const at = html.indexOf(`${id}/reviews`)
   if (at < 0) return { rating: null, ratings: null }
-  const stars = [...html.slice(Math.max(0, at - 800), at).matchAll(/>(\d+(?:\.\d+)?)<\/span><svg/g)]
+  const stars = [...html.slice(0, at).matchAll(/>(\d+(?:\.\d+)?)<\/span><svg/g)]
   return {
     rating: count(stars.at(-1)?.[1] ?? null),
     ratings: count(first(html.slice(at, at + 400), /([\d,]+) ratings/)),
@@ -77,10 +94,10 @@ function parse(html: string, id: string): Record<string, string | number | null>
   if (!title) throw new Gone(`no store listing for ${id}`)
   return {
     title,
-    // Google publishes a bucket, not a count. "1,000 users" is a rounded label and the
-    // badge is absent below a threshold, so this stays a string: a number here would
-    // invite a delta, and a delta across buckets measures the boundary, not the users.
-    users: first(html, />([\d,]+) users</),
+    // Google publishes a bucket, not a count. "1,000 users" is a rounded label, so this
+    // stays a string: a number here would invite a delta, and a delta across buckets
+    // measures the boundary, not the users.
+    users: users(html),
     ...score(html, id),
     version: field(html, 'Version'),
     lastPublish: isoDate(field(html, 'Updated')),
